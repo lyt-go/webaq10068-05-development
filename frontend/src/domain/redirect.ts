@@ -10,7 +10,7 @@ export const REQUIRED_FIELDS = ["起始URL", "跳转次数", "最终目标"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"追踪跳转": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const startUrl = (values['起始URL'] || '').trim()
@@ -26,11 +26,11 @@ export function validate(values: Record<string, string>): string[] {
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const targetUrl = (values['最终目标'] || '').trim()
   if (targetUrl) {
-    const domains = listRows('domain')
+    const domains = await listRows('domain')
     const hostname = new URL(targetUrl).hostname || ''
     if (hostname && domains.length && !domains.some(row => String(row['域名'] || '').includes(hostname))) {
       issues.push(`最终目标域名${hostname}未在跨域白名单中`)

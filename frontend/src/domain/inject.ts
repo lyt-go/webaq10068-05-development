@@ -10,7 +10,7 @@ export const REQUIRED_FIELDS = ["检测规则", "目标元素", "检测时刻"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"启动检测": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const day = (values['检测时刻'] || '').trim()
@@ -20,11 +20,11 @@ export function validate(values: Record<string, string>): string[] {
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const element = (values['目标元素'] || '').trim()
   if (element) {
-    const sinks = listRows('sink')
+    const sinks = await listRows('sink')
     if (sinks.length && sinks.some(row => String(row['汇点路径'] || '').includes(element))) {
       issues.push('该目标元素在污点汇集模块中已被标记')
     }

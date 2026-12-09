@@ -9,7 +9,7 @@ export const REQUIRED_FIELDS = ["资源路径", "算法名称", "哈希数值"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"验证哈希": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   return REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
 }
 

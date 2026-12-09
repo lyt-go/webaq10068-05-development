@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"确认隔离": "已确认"
 
 const ISOLATION_LEVELS = ['strict', 'moderate', 'permissive', 'custom']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const level = (values['隔离等级'] || '').trim().toLowerCase()
@@ -24,11 +24,11 @@ export function validate(values: Record<string, string>): string[] {
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const hostPage = (values['宿主页面'] || '').trim()
   if (hostPage) {
-    const iframes = listRows('iframe')
+    const iframes = await listRows('iframe')
     if (iframes.length && !iframes.some(row => String(row['框架来源'] || '').includes(hostPage))) {
       issues.push('宿主页面在内嵌框架模块中未找到对应记录')
     }

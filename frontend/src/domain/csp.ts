@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"部署策略": "已确认"
 
 const CSP_DIRECTIVES = ['default-src', 'script-src', 'style-src', 'img-src', 'font-src', 'connect-src', 'media-src', 'object-src', 'frame-src', 'worker-src', 'child-src', 'form-action', 'base-uri', 'report-uri']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const sources = (values['允许来源'] || '').trim()
@@ -29,22 +29,22 @@ export function validate(values: Record<string, string>): string[] {
   if (docId && !/^CSP-\d{4}$/.test(docId)) {
     warnings.push('稿件标识格式应为CSP-XXXX')
   }
-  const rows = listRows(MODULE)
+  const rows = await listRows(MODULE)
   if (docId && rows.some(row => row['稿件标识'] === docId)) {
     warnings.push(`稿件标识 ${docId} 已被使用`)
   }
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const sources = (values['允许来源'] || '').trim()
   if (sources) {
-    const violations = listRows('violation')
+    const violations = await listRows('violation')
     if (violations.length && !violations.some(row => String(row['违规类型'] || '') === 'csp')) {
       issues.push('未找到与CSP相关的违规事件')
     }
-    const scripts = listRows('script')
+    const scripts = await listRows('script')
     if (scripts.length && scripts.some(row => sources.includes(String(row['标签来源'] || '')))) {
       issues.push('CSP允许来源中包含脚本标签中的外部来源')
     }

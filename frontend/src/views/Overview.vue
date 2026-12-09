@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import { loadOverview } from '@/api/local-service'
 import type { OverviewResult } from '@/data/types'
@@ -43,8 +43,8 @@ import type { OverviewResult } from '@/data/types'
 const cards = ref<OverviewResult['cards']>([])
 const moduleRows = ref<OverviewResult['modules']>([])
 
-function refresh() {
-  const payload = loadOverview()
+async function refresh() {
+  const payload = await loadOverview()
   cards.value = payload.cards
   moduleRows.value = payload.modules
 }

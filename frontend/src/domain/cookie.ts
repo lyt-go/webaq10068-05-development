@@ -14,7 +14,7 @@ const CROSS_SITE_BEHAVIORS = ['none', 'lax', 'strict', 'none+secure', 'lax+secur
 const SECURE_FLAGS = ['HttpOnly', 'Secure', 'SameSite', 'None']
 const SITE_SCOPES = ['domain-level', 'host-only', 'subdomain', 'tld', 'wildcard']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const scope = (values['站点范围'] || '').trim().toLowerCase()
@@ -28,11 +28,11 @@ export function validate(values: Record<string, string>): string[] {
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const dom = (values['站点范围'] || '').trim()
   if (dom) {
-    const redirects = listRows('redirect')
+    const redirects = await listRows('redirect')
     if (redirects.length && redirects.some(row => String(row['起始URL'] || '').includes(dom))) {
       issues.push('站点范围在重定向链中被引用')
     }

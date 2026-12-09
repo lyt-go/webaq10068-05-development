@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"记录违规": "已确认"
 
 const VIOLATION_TYPES = ['csp', 'xss', 'mixed-content', 'insecure-cookie', 'clickjacking', 'mime-sniffing', 'cors', 'sri', 'eval', 'inline-script', 'referrer-leak', 'trusted-types']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const violationType = (values['违规类型'] || '').trim().toLowerCase()
@@ -23,20 +23,20 @@ export function validate(values: Record<string, string>): string[] {
   if (timestamp && !/\d{4}-\d{2}-\d{2}/.test(timestamp)) warnings.push('发生时刻格式异常')
   const docId = (values['稿件标识'] || '').trim()
   if (docId && !/^VIOL-\d{4}$/.test(docId)) warnings.push('稿件标识格式应为VIOL-XXXX')
-  const rows = listRows(MODULE)
+  const rows = await listRows(MODULE)
   if (docId && rows.some(row => row['稿件标识'] === docId)) warnings.push(`稿件标识 ${docId} 已被使用`)
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const resource = (values['受侵资源'] || '').trim()
   if (resource) {
-    const hashes = listRows('hash')
+    const hashes = await listRows('hash')
     if (hashes.length && !hashes.some(row => String(row['资源路径'] || '').includes(resource))) {
       issues.push('受侵资源在资源哈希模块中未找到')
     }
-    const csps = listRows('csp')
+    const csps = await listRows('csp')
     if (csps.length && csps.some(row => String(row['报告端点'] || '').includes(resource))) {
       issues.push('受侵资源在CSP报告端点中被引用')
     }

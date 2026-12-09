@@ -1,0 +1,21 @@
+// 导航标签轻量表：只放 key 与中文名，完整元数据按需懒加载。
+export const MODULE_LABELS: Record<string, string> = {
+  filtr: "拦截规则",
+  domain: "跨域白名单",
+  script: "脚本标签",
+  csp: "CSP策略",
+  violation: "违规事件",
+  inject: "注入检测",
+  sandbox: "沙箱隔离",
+  iframe: "内嵌框架",
+  cookie: "Cookie策略",
+  redirect: "重定向链",
+  form: "表单提交",
+  storage: "存储审计",
+  worker: "Worker审查",
+  eval: "eval追踪",
+  nav: "导航策略",
+  protoc: "协议检查",
+  hash: "资源哈希",
+  sink: "污点汇集",
+}

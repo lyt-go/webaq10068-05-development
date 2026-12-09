@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"确认标签": "已确认"
 
 const HASH_ALGORITHMS = ['sha256', 'sha384', 'sha512', 'md5']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const source = (values['标签来源'] || '').trim()
@@ -36,22 +36,22 @@ export function validate(values: Record<string, string>): string[] {
   if (docId && !/^SCPT-\d{4}$/.test(docId)) {
     warnings.push('稿件标识格式应为SCPT-XXXX')
   }
-  const rows = listRows(MODULE)
+  const rows = await listRows(MODULE)
   if (docId && rows.some(row => row['稿件标识'] === docId)) {
     warnings.push(`稿件标识 ${docId} 已被使用`)
   }
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const source = (values['标签来源'] || '').trim()
   if (source && source.startsWith('http')) {
-    const hashes = listRows('hash')
+    const hashes = await listRows('hash')
     if (hashes.length && !hashes.some(row => String(row['资源路径'] || '').includes(source))) {
       issues.push('该脚本来源在资源哈希模块中未找到')
     }
-    const csp = listRows('csp')
+    const csp = await listRows('csp')
     if (csp.length && csp.some(row => String(row['允许来源'] || '').includes(source))) {
       issues.push('该来源已在CSP策略允许来源中')
     }

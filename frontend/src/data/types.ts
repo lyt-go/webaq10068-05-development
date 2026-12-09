@@ -37,3 +37,24 @@ export type OverviewResult = {
   cards: { label: string; value: number }[]
   modules: { name: string; created: number; pending: number; abnormal: number }[]
 }
+
+/** 断网交班：一次「查询」按钮触发的核对留痕。 */
+export type QueryRound = {
+  /** 模块内自增轮次，从 1 开始 */
+  round: number
+  module: string
+  /** 规范化后的查询条件，相同条件用同一个签名归组 */
+  signature: string
+  filters: Record<string, string>
+  /** 核对时刻的 ISO 字符串 */
+  checkedAt: string
+  /** 核对瞬间的清单快照，断网导出就按这张清单走 */
+  items: EntryRow[]
+  total: number
+}
+
+export type QueryRoundGroup = {
+  signature: string
+  filters: Record<string, string>
+  rounds: QueryRound[]
+}

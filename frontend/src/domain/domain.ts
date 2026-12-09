@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"登记白名单": "已确�
 
 const VALID_PROTOCOLS = ['https', 'http', 'wss', 'ws', 'ftp', '*', 'none']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const domain = (values['域名'] || '').trim()
@@ -27,25 +27,25 @@ export function validate(values: Record<string, string>): string[] {
   if (docId && !/^DOMN-\d{4}$/.test(docId)) {
     warnings.push('稿件标识格式应为DOMN-XXXX')
   }
-  const rows = listRows(MODULE)
+  const rows = await listRows(MODULE)
   if (domain && rows.some(row => String(row['域名'] || '').trim() === domain)) {
     warnings.push(`域名"${domain}"已在白名单中`)
   }
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const domainName = (values['域名'] || '').trim()
   if (domainName) {
-    const redirects = listRows('redirect')
+    const redirects = await listRows('redirect')
     if (redirects.length && redirects.some(row => {
       const url = String(row['起始URL'] || '')
       return url.includes(domainName)
     })) {
       issues.push(`域名"${domainName}"在重定向链模块中被引用`)
     }
-    const protocs = listRows('protoc')
+    const protocs = await listRows('protoc')
     if (protocs.length && protocs.some(row => {
       const url = String(row['请求URL'] || '')
       return url.includes(domainName)

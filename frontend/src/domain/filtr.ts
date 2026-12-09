@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"启用规则": "已确认"
 
 const VALID_SCOPES = ['global', 'script', 'style', 'image', 'font', 'media', 'worker', 'navigation', 'document', 'fetch']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const scope = (values['生效范围'] || '').trim().toLowerCase()
@@ -27,18 +27,18 @@ export function validate(values: Record<string, string>): string[] {
   if (docId && !/^FILT-\d{4}$/.test(docId)) {
     warnings.push('稿件标识格式应为FILT-XXXX')
   }
-  const rows = listRows(MODULE)
+  const rows = await listRows(MODULE)
   if (docId && rows.some(row => row['稿件标识'] === docId)) {
     warnings.push(`稿件标识 ${docId} 已被使用`)
   }
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const ruleName = (values['规则名称'] || '').trim()
   if (ruleName) {
-    const violations = listRows('violation')
+    const violations = await listRows('violation')
     if (violations.length && violations.some(row => String(row['违规类型'] || '').includes(ruleName))) {
       issues.push(`规则"${ruleName}"在违规事件模块中存在关联记录`)
     }

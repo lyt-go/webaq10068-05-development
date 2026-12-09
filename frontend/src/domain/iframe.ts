@@ -12,7 +12,7 @@ export const ACTION_RULES: Record<string, string> = {"确认框架": "已确认"
 
 const PERMISSIONS = ['allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-popups', 'allow-modals', 'allow-downloads', 'allow-presentation', 'allow-orientation-lock', 'allow-pointer-lock', 'allow-top-navigation', 'allow-top-navigation-by-user-activation']
 
-export function validate(values: Record<string, string>): string[] {
+export async function validate(values: Record<string, string>): Promise<string[]> {
   const missing = REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
   const warnings: string[] = []
   const perm = (values['权限声明'] || '').trim()
@@ -30,11 +30,11 @@ export function validate(values: Record<string, string>): string[] {
   return missing.length ? missing : warnings
 }
 
-export function validateCrossModule(values: Record<string, string>): string[] {
+export async function validateCrossModule(values: Record<string, string>): Promise<string[]> {
   const issues: string[] = []
   const source = (values['框架来源'] || '').trim()
   if (source) {
-    const sandboxes = listRows('sandbox')
+    const sandboxes = await listRows('sandbox')
     if (sandboxes.length && !sandboxes.some(row => String(row['宿主页面'] || '').includes(source))) {
       issues.push('框架来源在沙箱隔离中未找到宿主记录')
     }
